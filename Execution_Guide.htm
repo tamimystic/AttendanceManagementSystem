@@ -32,7 +32,7 @@
 <h2>1. Prerequisites</h2>
 <table>
   <tr><th>Requirement</th><th>Version</th><th>Verification Command</th></tr>
-  <tr><td>Java Development Kit (JDK)</td><td>Java 17 or higher</td><td><code>java --version</code></td></tr>
+  <tr><td>Java Development Kit (JDK)</td><td>Java 25.0.2 LTS</td><td><code>java --version</code></td></tr>
   <tr><td>Operating System</td><td>Windows 10 / 11</td><td>—</td></tr>
 </table>
 
@@ -41,11 +41,11 @@
 javac --version</pre>
 
 <p><strong>Expected output:</strong></p>
-<pre>java 17.x.x 2022-09-20 LTS
-javac 17.x.x</pre>
+<pre>java 25.0.2 2025-07-15 LTS
+javac 25.0.2</pre>
 
 <div class="warn">
-  <strong>⚠ Important:</strong> Ensure <code>JAVA_HOME</code> points to your JDK 17 installation and <code>%JAVA_HOME%\bin</code> is on your <code>PATH</code>.
+  <strong>⚠ Important:</strong> Ensure <code>JAVA_HOME</code> points to your JDK 25 installation and <code>%JAVA_HOME%\bin</code> is on your <code>PATH</code>.
 </div>
 
 <!-- ===================== SECTION 2 ===================== -->
@@ -186,37 +186,39 @@ Status  : Absent</pre></td></tr>
 </table>
 
 <h3>Test 5: Attendance History</h3>
+<div class="note"><strong>Note:</strong> Counts and percentages grow each time attendance is marked. The output below shows the preloaded baseline only (10 historical entries). Every subsequent Mark Attendance operation adds one more entry to the list.</div>
 <table>
   <tr><th>Steps</th><td>Enter <code>223311232</code>, click <strong>Attendance History</strong></td></tr>
-  <tr><th>Expected Output</th><td><pre>ATTENDANCE HISTORY
+  <tr><th>Expected Output (preloaded baseline — before any client marks attendance)</th><td><pre>ATTENDANCE HISTORY
 
 ════════════════════════════════════════
 Student ID           : 223311232
-Total Classes        : 11
-Present              : 9
+Total Classes        : 10
+Present              : 8
 Absent               : 2
-Attendance %         : 81.82%
+Attendance %         : 80.00%
 ════════════════════════════════════════
 Attendance History :
-  [1]  2026-06-25 09:00 AM - Present
-  [2]  2026-06-26 09:00 AM - Present
-  [3]  2026-06-27 09:00 AM - Absent
-  [4]  2026-06-28 09:00 AM - Present
-  [5]  2026-06-29 09:00 AM - Present
-  [6]  2026-06-30 09:00 AM - Present
-  [7]  2026-07-01 09:00 AM - Absent
-  [8]  2026-07-02 09:00 AM - Present
-  [9]  2026-07-03 09:00 AM - Present
-  [10] 2026-07-04 09:00 AM - Present
-  [11] 2026-07-05 09:01 AM - Present
+  [1]  yyyy-MM-dd 09:00 AM - Present
+  [2]  yyyy-MM-dd 09:00 AM - Present
+  [3]  yyyy-MM-dd 09:00 AM - Absent
+  [4]  yyyy-MM-dd 09:00 AM - Present
+  [5]  yyyy-MM-dd 09:00 AM - Present
+  [6]  yyyy-MM-dd 09:00 AM - Present
+  [7]  yyyy-MM-dd 09:00 AM - Absent
+  [8]  yyyy-MM-dd 09:00 AM - Present
+  [9]  yyyy-MM-dd 09:00 AM - Present
+  [10] yyyy-MM-dd 09:00 AM - Present
 ════════════════════════════════════════</pre></td></tr>
+  <tr><th>Note</th><td>Actual dates reflect the 10 days before server startup. Each Mark Attendance call appends a new timestamped entry. Total Classes, Present, Absent and Attendance % update accordingly.</td></tr>
   <tr><th>Result</th><td class="pass">PASS</td></tr>
 </table>
 
 <h3>Test 6: Attendance Percentage</h3>
+<div class="note"><strong>Note:</strong> The percentage shown depends entirely on the attendance records currently stored in memory. The values below reflect the preloaded baseline. They change every time Mark Attendance is called for this student.</div>
 <table>
   <tr><th>Steps</th><td>Enter <code>223311215</code>, click <strong>Attendance %</strong></td></tr>
-  <tr><th>Expected Output</th><td><pre>════════════════════════════════════════
+  <tr><th>Expected Output (preloaded baseline — before any client marks attendance)</th><td><pre>════════════════════════════════════════
   ATTENDANCE PERCENTAGE REPORT
 ════════════════════════════════════════
   Student ID             : 223311215
@@ -225,33 +227,35 @@ Attendance History :
   Total Classes          : 10
   Attendance %           : 90.00%
 ════════════════════════════════════════</pre></td></tr>
+  <tr><th>Note</th><td>After any Mark Attendance operation for student 223311215, the Present, Absent, Total Classes and Attendance % values will differ from the above. The report always reflects the live in-memory state of the server.</td></tr>
   <tr><th>Result</th><td class="pass">PASS</td></tr>
 </table>
 
 <h3>Test 7: View All Records</h3>
+<div class="note"><strong>Note:</strong> Total Records starts at 2 (the two preloaded students). It increases automatically whenever attendance is marked for a new student ID not yet in the database. Attendance counts and percentages for each student reflect all operations performed during the current server session.</div>
 <table>
   <tr><th>Steps</th><td>Click <strong>View All Records</strong> (Student ID field can be empty)</td></tr>
-  <tr><th>Expected Output</th><td><pre>════════════════════════════════════════
+  <tr><th>Expected Output structure</th><td><pre>════════════════════════════════════════
   ALL STUDENT ATTENDANCE RECORDS
-  Total Records : 2
+  Total Records : &lt;number of students currently in database&gt;
 ════════════════════════════════════════
 
 ════════════════════════════════════════
 Student ID           : 223311215
-Total Classes        : 10
-Present              : 9
-Absent               : 1
-Attendance %         : 90.00%
-...
+Total Classes        : &lt;present + absent for this student&gt;
+Present              : &lt;present count&gt;
+Absent               : &lt;absent count&gt;
+Attendance %         : &lt;calculated percentage&gt;
 ════════════════════════════════════════
 Student ID           : 223311232
-Total Classes        : 10
-Present              : 8
-Absent               : 2
-Attendance %         : 80.00%
-...
-════════════════════════════════════════</pre></td></tr>
-  <tr><th>Note</th><td>Records are sorted alphabetically. 223311215 appears before 223311232.</td></tr>
+Total Classes        : &lt;present + absent for this student&gt;
+Present              : &lt;present count&gt;
+Absent               : &lt;absent count&gt;
+Attendance %         : &lt;calculated percentage&gt;
+════════════════════════════════════════
+... (additional students if new IDs were used)</pre></td></tr>
+  <tr><th>Preloaded baseline</th><td>On a freshly started server with no client operations yet: Total Records = 2, student 223311215 shows 9P/1A/90.00%, student 223311232 shows 8P/2A/80.00%. These values change as attendance is marked.</td></tr>
+  <tr><th>Sort order</th><td>Records are always sorted alphabetically. 223311215 appears before 223311232.</td></tr>
   <tr><th>Result</th><td class="pass">PASS</td></tr>
 </table>
 
@@ -291,11 +295,11 @@ Attendance %         : 80.00%
 <h2>8. Common Compilation Errors and Fixes</h2>
 <table>
   <tr><th>Error Message</th><th>Cause</th><th>Fix</th></tr>
-  <tr><td><code>'javac' is not recognized</code></td><td>JDK not on PATH</td><td>Add <code>%JAVA_HOME%\bin</code> to system PATH. Verify Java 17 is installed.</td></tr>
+  <tr><td><code>'javac' is not recognized</code></td><td>JDK not on PATH</td><td>Add <code>%JAVA_HOME%\bin</code> to system PATH. Verify Java 25 LTS is installed.</td></tr>
   <tr><td><code>package attendance.util does not exist</code></td><td>Missing <code>-sourcepath src</code></td><td>Use: <code>javac -d out -sourcepath src ...</code></td></tr>
   <tr><td><code>cannot find symbol: class ServerGUI</code></td><td>Compiling out of dependency order</td><td>Use <code>-sourcepath src</code> flag; javac resolves order automatically.</td></tr>
-  <tr><td><code>error: release version 61 not supported</code></td><td>Wrong Java version</td><td>Compile and run with Java 17 or higher only.</td></tr>
-  <tr><td><code>Class file has wrong version 61.0</code></td><td>Compiled with Java 17, running with older Java</td><td>Use the same JDK version for both compilation and execution.</td></tr>
+  <tr><td><code>error: release version 69 not supported</code></td><td>Wrong Java version</td><td>Compile and run with Java 25.0.2 LTS. Older JDKs cannot load class files produced by Java 25.</td></tr>
+  <tr><td><code>Class file has wrong version 69.0</code></td><td>Compiled with Java 25, running with an older JRE</td><td>Use the same JDK 25 installation for both compilation and execution.</td></tr>
   <tr><td><code>cannot find symbol: method historyTimestamp()</code></td><td>Logger.java not compiled before dependents</td><td>Use <code>-sourcepath src</code> to let javac auto-resolve dependencies.</td></tr>
 </table>
 
