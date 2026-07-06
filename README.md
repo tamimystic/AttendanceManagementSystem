@@ -9,7 +9,7 @@
 
 ## Introduction
 
-This project implements a **Distributed Attendance Management System** where multiple faculty members can simultaneously connect to a central server to record and retrieve student attendance information. The system uses **Java RMI** (Remote Method Invocation) for transparent distributed communication, **Java Swing** for professional graphical interfaces, and **ConcurrentHashMap** with atomic operations for thread-safe concurrent access to shared server-side data.
+This project implements a **Distributed Attendance Management System** where multiple faculty members can simultaneously connect to a central server to record and retrieve student attendance information. The system uses **Java RMI** (Remote Method Invocation) for transparent distributed communication, **Java Swing** for professional graphical interfaces, and **ConcurrentHashMap** with atomic operations for thread-safe concurrent access to shared server-side data. For demonstration purposes, two student records are preloaded on server startup: **223311232** and **223311215**.
 
 ---
 
@@ -20,7 +20,7 @@ This project implements a **Distributed Attendance Management System** where mul
 - ✅ **Attendance Percentage** — Calculate and display attendance percentage on demand
 - ✅ **View All Records** — Retrieve all student records sorted alphabetically
 - ✅ **Multiple Simultaneous Clients** — Thread-safe concurrent access from unlimited faculty clients
-- ✅ **Preloaded Sample Data** — Five students (S001–S005) preloaded on server startup
+- ✅ **Preloaded Sample Data** — Two students (223311232 and 223311215) are preloaded on server startup
 - ✅ **Auto-create New Students** — Unrecognised student IDs automatically create new records
 - ✅ **Real-time Server Log** — Live request log in the server GUI showing client IP, student, status, and time
 - ✅ **Connected Client Counter** — Real-time count of active connections on the server GUI
@@ -32,7 +32,7 @@ This project implements a **Distributed Attendance Management System** where mul
 
 | Technology | Purpose |
 |---|---|
-| Java 17 | Core programming language |
+| Java 25 LTS | Core programming language |
 | Java RMI | Remote method invocation for distributed communication |
 | `ConcurrentHashMap` | Thread-safe in-memory attendance database |
 | `AtomicInteger` | Lock-free connected-client counter |
@@ -46,7 +46,7 @@ This project implements a **Distributed Attendance Management System** where mul
 ## Java Version
 
 ```
-Java 17 (LTS)
+Java 25.0.2 LTS
 ```
 
 No external libraries, frameworks, or build tools are required.  
@@ -102,7 +102,7 @@ AttendanceManagementSystem/
 ## Installation
 
 ### Prerequisites
-- Java 17 JDK installed
+- Java 25 JDK installed
 - `JAVA_HOME` environment variable set to JDK directory
 - `%JAVA_HOME%\bin` (Windows) or `$JAVA_HOME/bin` (Linux/macOS) on `PATH`
 
@@ -173,11 +173,8 @@ java -cp out attendance.client.ClientGUI
 
 | Student ID | Present | Absent | Attendance % |
 |---|---|---|---|
-| S001 | 8 | 2 | 80.00% |
-| S002 | 7 | 3 | 70.00% |
-| S003 | 9 | 1 | 90.00% |
-| S004 | 6 | 4 | 60.00% |
-| S005 | 10 | 0 | 100.00% |
+| 223311232 | 8 | 2 | 80.00% |
+| 223311215 | 9 | 1 | 90.00% |
 
 ---
 
@@ -188,10 +185,10 @@ Take and attach the following screenshots for your lab report:
 1. **Project Folder Structure** — Show all 9 `.java` files in their packages
 2. **Server Running** — ServerGUI with ● RUNNING status and startup log
 3. **Client Connected** — ClientGUI with ● Connected status and welcome message
-4. **Mark Attendance** — ClientGUI output after marking S001 as Present
-5. **Attendance History** — ClientGUI showing full history for S001
-6. **Attendance Percentage** — ClientGUI showing percentage report for S003
-7. **View All Records** — ClientGUI showing all 5 student records
+4. **Mark Attendance** — ClientGUI output after marking 223311232 as Present
+5. **Attendance History** — ClientGUI showing full history for 223311232
+6. **Attendance Percentage** — ClientGUI showing percentage report for 223311215
+7. **View All Records** — ClientGUI showing all 2 preloaded student records (223311215 and 223311232)
 8. **Multiple Clients** — Two ClientGUI windows connected simultaneously
 9. **Server Log with Requests** — ServerGUI log showing multiple [INFO] blocks
 10. **Server Shutdown** — ServerGUI with ● STOPPED status after shutdown
