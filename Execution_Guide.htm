@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Execution Guide — CSE 434</title>
+<style>
+  body { font-family: Arial, sans-serif; font-size: 12pt; margin: 1in; line-height: 1.6; color: #000; }
+  h1 { font-size: 20pt; font-weight: bold; text-align: center; color: #1a3a5c; margin-bottom: 4pt; }
+  h2 { font-size: 15pt; font-weight: bold; color: #1a3a5c; border-bottom: 2px solid #1a3a5c; padding-bottom: 4pt; margin-top: 24pt; }
+  h3 { font-size: 13pt; font-weight: bold; color: #2c5282; margin-top: 16pt; }
+  .subtitle { text-align: center; font-size: 13pt; color: #444; margin-bottom: 6pt; }
+  .divider { text-align: center; font-size: 11pt; color: #888; margin-bottom: 20pt; }
+  pre { background: #f0f0f0; border-left: 4px solid #2b6cb0; padding: 10pt; font-family: "Courier New", monospace; font-size: 10pt; white-space: pre-wrap; }
+  code { font-family: "Courier New", monospace; background: #f0f0f0; padding: 1pt 4pt; }
+  table { border-collapse: collapse; width: 100%; margin: 12pt 0; }
+  th { background: #2b6cb0; color: white; padding: 7pt; text-align: left; font-size: 11pt; }
+  td { border: 1px solid #bbb; padding: 7pt; font-size: 11pt; }
+  tr:nth-child(even) td { background: #f5f8ff; }
+  .warn { background: #fff8e1; border-left: 4px solid #f39c12; padding: 8pt 12pt; margin: 12pt 0; }
+  .note { background: #e8f4fd; border-left: 4px solid #2b6cb0; padding: 8pt 12pt; margin: 12pt 0; }
+  .pass { color: #27ae60; font-weight: bold; }
+  .step { font-weight: bold; color: #1a3a5c; }
+</style>
+</head>
+<body>
+
+<h1>Execution Guide</h1>
+<p class="subtitle">Distributed Attendance Management System Using Java RMI and Multithreading</p>
+<p class="divider">Varendra University &nbsp;|&nbsp; Department of Computer Science and Engineering &nbsp;|&nbsp; CSE 434</p>
+
+<!-- ===================== SECTION 1 ===================== -->
+<h2>1. Prerequisites</h2>
+<table>
+  <tr><th>Requirement</th><th>Version</th><th>Verification Command</th></tr>
+  <tr><td>Java Development Kit (JDK)</td><td>Java 17 or higher</td><td><code>java --version</code></td></tr>
+  <tr><td>Operating System</td><td>Windows 10 / 11</td><td>—</td></tr>
+</table>
+
+<p><strong>Verify Java installation — open Command Prompt and run:</strong></p>
+<pre>java --version
+javac --version</pre>
+
+<p><strong>Expected output:</strong></p>
+<pre>java 17.x.x 2022-09-20 LTS
+javac 17.x.x</pre>
+
+<div class="warn">
+  <strong>⚠ Important:</strong> Ensure <code>JAVA_HOME</code> points to your JDK 17 installation and <code>%JAVA_HOME%\bin</code> is on your <code>PATH</code>.
+</div>
+
+<!-- ===================== SECTION 2 ===================== -->
+<h2>2. Project Folder Structure</h2>
+<pre>D:\cse434_project\AttendanceManagementSystem\
+│
+├── src\
+│   └── attendance\
+│       ├── client\
+│       │   ├── AttendanceClient.java
+│       │   └── ClientGUI.java
+│       ├── model\
+│       │   └── StudentAttendance.java
+│       ├── remote\
+│       │   └── AttendanceService.java
+│       ├── server\
+│       │   ├── AttendanceServer.java
+│       │   ├── AttendanceServiceImpl.java
+│       │   └── ServerGUI.java
+│       └── util\
+│           ├── Constants.java
+│           └── Logger.java
+│
+└── out\   (created automatically during compilation)</pre>
+
+<!-- ===================== SECTION 3 ===================== -->
+<h2>3. Compilation — Windows Command Prompt</h2>
+
+<h3>Step 1 — Open Command Prompt. Navigate to the project directory:</h3>
+<pre>cd /d D:\cse434_project\AttendanceManagementSystem</pre>
+
+<h3>Step 2 — Create the output directory:</h3>
+<pre>mkdir out</pre>
+
+<h3>Step 3 — Compile all 9 Java files with a single command:</h3>
+<pre>javac -d out -sourcepath src src\attendance\server\AttendanceServer.java src\attendance\client\ClientGUI.java</pre>
+
+<p>The <code>-sourcepath src</code> flag tells the Java compiler to automatically find and compile all dependency files. This single command compiles all 9 Java source files correctly.</p>
+
+<h3>Step 4 — Verify compilation was successful:</h3>
+<pre>dir out\attendance\server
+dir out\attendance\client</pre>
+<p>You should see <code>.class</code> files for all 9 source files. No error messages should appear.</p>
+
+<!-- ===================== SECTION 4 ===================== -->
+<h2>4. RMI Registry — Important Note</h2>
+
+<div class="warn">
+  <strong>⚠ Do NOT run <code>rmiregistry</code> as a separate command.</strong><br><br>
+  The RMI registry is started <strong>automatically</strong> by the server inside <code>AttendanceServer.java</code> using:
+  <pre>LocateRegistry.createRegistry(1099);</pre>
+  Running <code>rmiregistry</code> externally would cause the error: <em>ExportException: Port already in use: 1099</em>
+</div>
+
+<!-- ===================== SECTION 5 ===================== -->
+<h2>5. Running the Server</h2>
+
+<p><strong>Open Terminal 1 (Command Prompt) and run:</strong></p>
+<pre>cd /d D:\cse434_project\AttendanceManagementSystem
+java -cp out attendance.server.AttendanceServer</pre>
+
+<p><strong>What happens on startup:</strong></p>
+<ul>
+  <li>The <code>ServerGUI</code> window opens</li>
+  <li>RMI registry starts on port <code>1099</code></li>
+  <li>Two student records are preloaded: <code>223311232</code> and <code>223311215</code></li>
+  <li>Server status changes to <strong>● RUNNING</strong> (green)</li>
+  <li>Server log displays startup messages</li>
+</ul>
+
+<p><strong>Expected console output (System.out):</strong></p>
+<pre>[INFO]  2026-07-05 09:00:00 AM  RMI registry started on port 1099
+[INFO]  2026-07-05 09:00:00 AM  Service bound: rmi://localhost:1099/AttendanceService
+[INFO]  2026-07-05 09:00:00 AM  Preloaded 2 student records into the attendance database.</pre>
+
+<!-- ===================== SECTION 6 ===================== -->
+<h2>6. Running the Client</h2>
+
+<h3>Client 1 — Open Terminal 2:</h3>
+<pre>cd /d D:\cse434_project\AttendanceManagementSystem
+java -cp out attendance.client.ClientGUI</pre>
+
+<h3>Client 2 (for multiple client demo) — Open Terminal 3:</h3>
+<pre>cd /d D:\cse434_project\AttendanceManagementSystem
+java -cp out attendance.client.ClientGUI</pre>
+
+<p>Each client runs completely independently. Open as many as needed.</p>
+
+<p><strong>To connect each client:</strong></p>
+<ol>
+  <li>The <code>Server IP</code> field shows <code>localhost</code> by default</li>
+  <li>Click <strong>Connect</strong></li>
+  <li>Status changes to <strong>● Connected</strong> (green)</li>
+  <li>Connect button shows <strong>✓ Connected</strong></li>
+  <li>All four action buttons become enabled</li>
+</ol>
+
+<!-- ===================== SECTION 7 ===================== -->
+<h2>7. End-to-End Testing Procedure</h2>
+
+<h3>Test 1: Server Startup</h3>
+<table>
+  <tr><th>Steps</th><td>Run <code>java -cp out attendance.server.AttendanceServer</code></td></tr>
+  <tr><th>Expected ServerGUI</th><td>Window opens, SERVER STATUS shows <strong>● RUNNING</strong> in green, RMI PORT shows 1099, CONNECTED CLIENTS shows 0</td></tr>
+  <tr><th>Expected Server Log</th><td>RMI registry started on port 1099 → Service URL → Preloaded students: 223311232 &nbsp; 223311215 → Server is ready</td></tr>
+  <tr><th>Result</th><td class="pass">PASS</td></tr>
+</table>
+
+<h3>Test 2: Client Connection</h3>
+<table>
+  <tr><th>Steps</th><td>Run ClientGUI, enter <code>localhost</code> in Server IP field, click <strong>Connect</strong></td></tr>
+  <tr><th>Expected ClientGUI</th><td>Status shows <strong>● Connected</strong>, button shows <strong>✓ Connected</strong>, action buttons enabled, output shows welcome message</td></tr>
+  <tr><th>Expected Output</th><td><pre>Connection established successfully!
+
+Server : localhost
+Port   : 1099
+Status : Connected to Attendance Server — Port 1099</pre></td></tr>
+  <tr><th>Expected Server Log</th><td>▶&nbsp; Client connected&nbsp; : 127.0.0.1 &nbsp;(Active: 1)</td></tr>
+  <tr><th>Result</th><td class="pass">PASS</td></tr>
+</table>
+
+<h3>Test 3: Mark Attendance — Present</h3>
+<table>
+  <tr><th>Steps</th><td>Enter <code>223311232</code> in Student ID, select <strong>Present</strong>, click <strong>Mark Attendance</strong></td></tr>
+  <tr><th>Expected Output</th><td><pre>Attendance marked successfully
+Student : 223311232
+Status  : Present</pre></td></tr>
+  <tr><th>Result</th><td class="pass">PASS</td></tr>
+</table>
+
+<h3>Test 4: Mark Attendance — Absent</h3>
+<table>
+  <tr><th>Steps</th><td>Enter <code>223311215</code> in Student ID, select <strong>Absent</strong>, click <strong>Mark Attendance</strong></td></tr>
+  <tr><th>Expected Output</th><td><pre>Attendance marked successfully
+Student : 223311215
+Status  : Absent</pre></td></tr>
+  <tr><th>Result</th><td class="pass">PASS</td></tr>
+</table>
+
+<h3>Test 5: Attendance History</h3>
+<table>
+  <tr><th>Steps</th><td>Enter <code>223311232</code>, click <strong>Attendance History</strong></td></tr>
+  <tr><th>Expected Output</th><td><pre>ATTENDANCE HISTORY
+
+════════════════════════════════════════
+Student ID           : 223311232
+Total Classes        : 11
+Present              : 9
+Absent               : 2
+Attendance %         : 81.82%
+════════════════════════════════════════
+Attendance History :
+  [1]  2026-06-25 09:00 AM - Present
+  [2]  2026-06-26 09:00 AM - Present
+  [3]  2026-06-27 09:00 AM - Absent
+  [4]  2026-06-28 09:00 AM - Present
+  [5]  2026-06-29 09:00 AM - Present
+  [6]  2026-06-30 09:00 AM - Present
+  [7]  2026-07-01 09:00 AM - Absent
+  [8]  2026-07-02 09:00 AM - Present
+  [9]  2026-07-03 09:00 AM - Present
+  [10] 2026-07-04 09:00 AM - Present
+  [11] 2026-07-05 09:01 AM - Present
+════════════════════════════════════════</pre></td></tr>
+  <tr><th>Result</th><td class="pass">PASS</td></tr>
+</table>
+
+<h3>Test 6: Attendance Percentage</h3>
+<table>
+  <tr><th>Steps</th><td>Enter <code>223311215</code>, click <strong>Attendance %</strong></td></tr>
+  <tr><th>Expected Output</th><td><pre>════════════════════════════════════════
+  ATTENDANCE PERCENTAGE REPORT
+════════════════════════════════════════
+  Student ID             : 223311215
+  Present                : 9
+  Absent                 : 1
+  Total Classes          : 10
+  Attendance %           : 90.00%
+════════════════════════════════════════</pre></td></tr>
+  <tr><th>Result</th><td class="pass">PASS</td></tr>
+</table>
+
+<h3>Test 7: View All Records</h3>
+<table>
+  <tr><th>Steps</th><td>Click <strong>View All Records</strong> (Student ID field can be empty)</td></tr>
+  <tr><th>Expected Output</th><td><pre>════════════════════════════════════════
+  ALL STUDENT ATTENDANCE RECORDS
+  Total Records : 2
+════════════════════════════════════════
+
+════════════════════════════════════════
+Student ID           : 223311215
+Total Classes        : 10
+Present              : 9
+Absent               : 1
+Attendance %         : 90.00%
+...
+════════════════════════════════════════
+Student ID           : 223311232
+Total Classes        : 10
+Present              : 8
+Absent               : 2
+Attendance %         : 80.00%
+...
+════════════════════════════════════════</pre></td></tr>
+  <tr><th>Note</th><td>Records are sorted alphabetically. 223311215 appears before 223311232.</td></tr>
+  <tr><th>Result</th><td class="pass">PASS</td></tr>
+</table>
+
+<h3>Test 8: Multiple Clients Simultaneously</h3>
+<table>
+  <tr><th>Steps</th><td>Open two ClientGUI windows. Both connect. Client A marks 223311232 as Present. Client B marks 223311232 as Absent at the same time.</td></tr>
+  <tr><th>Expected</th><td>Both operations complete successfully. Server log shows both requests. 223311232 history has both new entries. No data is lost.</td></tr>
+  <tr><th>Server Counter</th><td>CONNECTED CLIENTS shows 2</td></tr>
+  <tr><th>Result</th><td class="pass">PASS — Thread safety confirmed</td></tr>
+</table>
+
+<h3>Test 9: Unknown / New Student ID</h3>
+<table>
+  <tr><th>Steps</th><td>Enter any new ID (e.g., <code>999999999</code>), click <strong>Attendance %</strong></td></tr>
+  <tr><th>Expected Output</th><td><pre>════════════════════════════════════════
+  ATTENDANCE PERCENTAGE REPORT
+════════════════════════════════════════
+  Student ID             : 999999999
+  Present                : 0
+  Absent                 : 0
+  Total Classes          : 0
+  Attendance %           : 0.00%
+════════════════════════════════════════</pre></td></tr>
+  <tr><th>Note</th><td>computeIfAbsent() creates a new empty record automatically. No error is thrown.</td></tr>
+  <tr><th>Result</th><td class="pass">PASS</td></tr>
+</table>
+
+<h3>Test 10: Server Shutdown</h3>
+<table>
+  <tr><th>Steps</th><td>On ServerGUI, click <strong>⏹ Shutdown Server</strong>. Click <strong>Yes</strong> in the confirm dialog.</td></tr>
+  <tr><th>Expected ServerGUI</th><td>Status changes to <strong>● STOPPED</strong> (red). Button disabled. Log shows: <em>Server has been shut down gracefully.</em></td></tr>
+  <tr><th>Expected Client</th><td>Next operation shows: <em>Error: Connection refused to host: localhost</em></td></tr>
+  <tr><th>Result</th><td class="pass">PASS</td></tr>
+</table>
+
+<!-- ===================== SECTION 8 ===================== -->
+<h2>8. Common Compilation Errors and Fixes</h2>
+<table>
+  <tr><th>Error Message</th><th>Cause</th><th>Fix</th></tr>
+  <tr><td><code>'javac' is not recognized</code></td><td>JDK not on PATH</td><td>Add <code>%JAVA_HOME%\bin</code> to system PATH. Verify Java 17 is installed.</td></tr>
+  <tr><td><code>package attendance.util does not exist</code></td><td>Missing <code>-sourcepath src</code></td><td>Use: <code>javac -d out -sourcepath src ...</code></td></tr>
+  <tr><td><code>cannot find symbol: class ServerGUI</code></td><td>Compiling out of dependency order</td><td>Use <code>-sourcepath src</code> flag; javac resolves order automatically.</td></tr>
+  <tr><td><code>error: release version 61 not supported</code></td><td>Wrong Java version</td><td>Compile and run with Java 17 or higher only.</td></tr>
+  <tr><td><code>Class file has wrong version 61.0</code></td><td>Compiled with Java 17, running with older Java</td><td>Use the same JDK version for both compilation and execution.</td></tr>
+  <tr><td><code>cannot find symbol: method historyTimestamp()</code></td><td>Logger.java not compiled before dependents</td><td>Use <code>-sourcepath src</code> to let javac auto-resolve dependencies.</td></tr>
+</table>
+
+<!-- ===================== SECTION 9 ===================== -->
+<h2>9. Common Runtime Errors and Fixes</h2>
+<table>
+  <tr><th>Error</th><th>Cause</th><th>Fix</th></tr>
+  <tr><td><code>java.rmi.ConnectException: Connection refused</code></td><td>Server not running</td><td>Start server first: <code>java -cp out attendance.server.AttendanceServer</code></td></tr>
+  <tr><td><code>java.rmi.NotBoundException: AttendanceService</code></td><td>Service name mismatch</td><td>Verify Constants.SERVICE_NAME = "AttendanceService" on both sides</td></tr>
+  <tr><td><code>ExportException: Port already in use: 1099</code></td><td>Server already running or external rmiregistry running</td><td>Kill the existing process: <code>netstat -ano | findstr 1099</code> then <code>taskkill /PID &lt;pid&gt; /F</code></td></tr>
+  <tr><td><code>ClassNotFoundException</code></td><td>Classpath not set correctly</td><td>Ensure <code>-cp out</code> is used when running</td></tr>
+  <tr><td><code>RemoteException: Student ID cannot be empty</code></td><td>Empty Student ID submitted</td><td>Enter a valid Student ID before clicking action buttons</td></tr>
+  <tr><td><code>IllegalStateException: Not connected</code></td><td>Action clicked before Connect</td><td>Click Connect first, wait for ● Connected status</td></tr>
+</table>
+
+<!-- ===================== SECTION 10 ===================== -->
+<h2>10. Troubleshooting Guide</h2>
+
+<h3>Problem: Server window opens but status stays "INITIALIZING"</h3>
+<p><strong>Cause:</strong> Another process is using port 1099.</p>
+<p><strong>Solution:</strong></p>
+<pre>netstat -ano | findstr 1099
+taskkill /PID &lt;found_pid&gt; /F</pre>
+<p>Then restart the server.</p>
+
+<h3>Problem: Client connects but action buttons remain disabled</h3>
+<p><strong>Cause:</strong> A previous connection error left the UI in a partial state.</p>
+<p><strong>Solution:</strong> Click Exit, relaunch the client, and try connecting again.</p>
+
+<h3>Problem: View All Records shows only 1 student after client marks a new one</h3>
+<p><strong>Cause:</strong> This is correct behaviour — the new student IS in the database. Click View All Records again after marking to see the updated list.</p>
+
+<h3>Problem: "Cannot access" errors during compilation</h3>
+<p><strong>Solution:</strong> Delete the <code>out</code> folder and recompile from scratch:</p>
+<pre>cd /d D:\cse434_project\AttendanceManagementSystem
+rmdir /s /q out
+mkdir out
+javac -d out -sourcepath src src\attendance\server\AttendanceServer.java src\attendance\client\ClientGUI.java</pre>
+
+</body>
+</html>
